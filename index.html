@@ -57,9 +57,9 @@
   <!-- ホーム -->
   <div id="view-home">
     <h1>英単語れんしゅう</h1>
-    <div class="sub">チェックがついた 174語</div>
+    <div class="sub">チェックがついた 237語</div>
     <div class="card">
-      <div class="progress-label" id="progress-label">174語中 0語 おぼえた！</div>
+      <div class="progress-label" id="progress-label">237語中 0語 おぼえた！</div>
       <div class="bar"><div id="progress-bar"></div></div>
       <div class="pool-count" id="progress-rest"></div>
     </div>
@@ -1674,6 +1674,536 @@ const WORDS = [
   "section": 3,
   "stars": 1,
   "pos": "副詞"
+ },
+ {
+  "word": "complain",
+  "meaning": "不平を言う",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "say you are not happy about something",
+  "example": "He complained about the cold lunch.",
+  "exampleJa": "彼は冷たい給食に文句を言った。"
+ },
+ {
+  "word": "discuss",
+  "meaning": "〜について議論する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "talk about something with others",
+  "example": "We discussed our summer plans.",
+  "exampleJa": "私たちは夏休みの計画について話し合った。"
+ },
+ {
+  "word": "upset",
+  "meaning": "〜を動揺させる・〜をひっくり返す",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "make someone feel worried or sad",
+  "example": "The bad news upset her.",
+  "exampleJa": "その悪い知らせは彼女を動揺させた。"
+ },
+ {
+  "word": "destroy",
+  "meaning": "〜を破壊する・〜を台無しにする",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "break something completely",
+  "example": "The typhoon destroyed the old house.",
+  "exampleJa": "台風がその古い家を壊した。"
+ },
+ {
+  "word": "promote",
+  "meaning": "〜を促進する・〜を昇進させる",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "society",
+  "paraphrase": "help something grow or happen",
+  "example": "This poster promotes recycling.",
+  "exampleJa": "このポスターはリサイクルを進めている。"
+ },
+ {
+  "word": "concentrate",
+  "meaning": "集中する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "think hard about one thing only",
+  "example": "I concentrate on my homework.",
+  "exampleJa": "私は宿題に集中する。"
+ },
+ {
+  "word": "estimate",
+  "meaning": "〜を見積もる・〜を評価する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "guess a number or amount carefully",
+  "example": "We estimated the trip would take two hours.",
+  "exampleJa": "私たちはその旅が2時間かかると見積もった。"
+ },
+ {
+  "word": "suppose",
+  "meaning": "〜することになっている",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "have to; be expected to",
+  "example": "You are supposed to wear a helmet.",
+  "exampleJa": "ヘルメットをかぶることになっている。"
+ },
+ {
+  "word": "request",
+  "meaning": "〜に頼む・〜を要請する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "society",
+  "paraphrase": "ask for something in a polite way",
+  "example": "He requested help from the teacher.",
+  "exampleJa": "彼は先生に助けを求めた。"
+ },
+ {
+  "word": "release",
+  "meaning": "〜を放つ・〜を解放する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "let go; set free",
+  "example": "He released the bird into the sky.",
+  "exampleJa": "彼は鳥を空に放した。"
+ },
+ {
+  "word": "apply",
+  "meaning": "申し込む・〜を応用する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "ask officially for something; put to use",
+  "example": "I applied for the art contest.",
+  "exampleJa": "私は絵のコンクールに申し込んだ。"
+ },
+ {
+  "word": "recognize",
+  "meaning": "〜を見分ける・〜を認める",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "know who or what it is",
+  "example": "I recognized my friend's voice.",
+  "exampleJa": "私は友達の声だとわかった。"
+ },
+ {
+  "word": "celebrate",
+  "meaning": "（〜を）祝う",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "society",
+  "paraphrase": "have fun on a special day",
+  "example": "We celebrated her birthday with a cake.",
+  "exampleJa": "私たちはケーキで彼女の誕生日を祝った。"
+ },
+ {
+  "word": "compare",
+  "meaning": "〜を比較する・〜を例える",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "look at two things to see how they are different",
+  "example": "Compare the two pictures.",
+  "exampleJa": "2枚の絵を比べてみて。"
+ },
+ {
+  "word": "appreciate",
+  "meaning": "〜を感謝する・〜を正しく評価する",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "abstract",
+  "paraphrase": "be thankful for",
+  "example": "I appreciate your help.",
+  "exampleJa": "手伝ってくれてありがとう。"
+ },
+ {
+  "word": "adopt",
+  "meaning": "〜を採用する・〜を養子にする",
+  "section": 4,
+  "stars": 3,
+  "pos": "動詞",
+  "group": "society",
+  "paraphrase": "take into your family; start to use",
+  "example": "They adopted a cat from the shelter.",
+  "exampleJa": "彼らは保護施設から猫を引き取った。"
+ },
+ {
+  "word": "source",
+  "meaning": "源・原因",
+  "section": 4,
+  "stars": 3,
+  "pos": "名詞",
+  "group": "abstract",
+  "knownMeaning": "ソース（調味料）",
+  "paraphrase": "where something comes from",
+  "example": "The river's source is in the mountains.",
+  "exampleJa": "その川の源は山の中にある。"
+ },
+ {
+  "word": "clerk",
+  "meaning": "店員・係員",
+  "section": 4,
+  "stars": 3,
+  "pos": "名詞",
+  "group": "society",
+  "paraphrase": "a person who works in a shop or office",
+  "example": "The clerk at the shop was kind.",
+  "exampleJa": "お店の店員さんは優しかった。"
+ },
+ {
+  "word": "majority",
+  "meaning": "大多数・大部分",
+  "section": 4,
+  "stars": 3,
+  "pos": "名詞",
+  "group": "society",
+  "paraphrase": "most of them; the bigger part",
+  "example": "The majority of my class likes soccer.",
+  "exampleJa": "私のクラスの大半はサッカーが好きだ。"
+ },
+ {
+  "word": "relationship",
+  "meaning": "関係・間柄",
+  "section": 4,
+  "stars": 3,
+  "pos": "名詞",
+  "group": "abstract",
+  "paraphrase": "how people feel and act with each other",
+  "example": "She has a good relationship with her sister.",
+  "exampleJa": "彼女は妹と仲が良い。"
+ },
+ {
+  "word": "equipment",
+  "meaning": "用具・設備",
+  "section": 4,
+  "stars": 3,
+  "pos": "名詞",
+  "group": "society",
+  "paraphrase": "the things you need for an activity",
+  "example": "We need camping equipment.",
+  "exampleJa": "私たちにはキャンプの用具が要る。"
+ },
+ {
+  "word": "directly",
+  "meaning": "直接に",
+  "section": 4,
+  "stars": 3,
+  "pos": "副詞",
+  "group": "connector",
+  "paraphrase": "in a straight way, without stopping",
+  "example": "The bus goes directly to the station.",
+  "exampleJa": "そのバスは駅まで直接行く。"
+ },
+ {
+  "word": "advertise",
+  "meaning": "〜を宣伝する",
+  "section": 4,
+  "stars": 2,
+  "pos": "動詞"
+ },
+ {
+  "word": "fit",
+  "meaning": "〜に適合する・〜を収める",
+  "section": 4,
+  "stars": 2,
+  "pos": "動詞"
+ },
+ {
+  "word": "global warming",
+  "meaning": "地球温暖化",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "law",
+  "meaning": "法律・法",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "disease",
+  "meaning": "病気",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "knowledge",
+  "meaning": "知識",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "discovery",
+  "meaning": "発見",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "challenge",
+  "meaning": "難題",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "muscle",
+  "meaning": "筋肉",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "ingredient",
+  "meaning": "材料・成分・要素",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "agent",
+  "meaning": "仲介者・代理人",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "fear",
+  "meaning": "恐れ・不安",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "development",
+  "meaning": "発達・発展・開発",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "technique",
+  "meaning": "（専門的）技術・技巧・手法",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "exhibition",
+  "meaning": "展覧（会）・展示（会）",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "region",
+  "meaning": "地域・地方",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "facility",
+  "meaning": "施設・設備",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "aim",
+  "meaning": "狙い・目標",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "trail",
+  "meaning": "（山中の）小道",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "pressure",
+  "meaning": "圧力・重圧",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "response",
+  "meaning": "応答・反応",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "fossil",
+  "meaning": "化石",
+  "section": 4,
+  "stars": 2,
+  "pos": "名詞"
+ },
+ {
+  "word": "current",
+  "meaning": "現在の・流通している",
+  "section": 4,
+  "stars": 2,
+  "pos": "形容詞"
+ },
+ {
+  "word": "confident",
+  "meaning": "確信して・自信のある",
+  "section": 4,
+  "stars": 2,
+  "pos": "形容詞"
+ },
+ {
+  "word": "valuable",
+  "meaning": "高価な・有益な",
+  "section": 4,
+  "stars": 2,
+  "pos": "形容詞"
+ },
+ {
+  "word": "negative",
+  "meaning": "好ましくない・消極的な・否定の",
+  "section": 4,
+  "stars": 2,
+  "pos": "形容詞"
+ },
+ {
+  "word": "eventually",
+  "meaning": "結局（は）・とうとう",
+  "section": 4,
+  "stars": 2,
+  "pos": "副詞"
+ },
+ {
+  "word": "separate",
+  "meaning": "〜を離す",
+  "section": 4,
+  "stars": 1,
+  "pos": "動詞"
+ },
+ {
+  "word": "delay",
+  "meaning": "〜を遅らせる・〜を延期する",
+  "section": 4,
+  "stars": 1,
+  "pos": "動詞"
+ },
+ {
+  "word": "detail",
+  "meaning": "詳細・細部",
+  "section": 4,
+  "stars": 1,
+  "pos": "名詞"
+ },
+ {
+  "word": "issue",
+  "meaning": "問題（点）・発行",
+  "section": 4,
+  "stars": 1,
+  "pos": "名詞"
+ },
+ {
+  "word": "location",
+  "meaning": "場所・位置",
+  "section": 4,
+  "stars": 1,
+  "pos": "名詞"
+ },
+ {
+  "word": "assignment",
+  "meaning": "課題・割り当て",
+  "section": 4,
+  "stars": 1,
+  "pos": "名詞"
+ },
+ {
+  "word": "scene",
+  "meaning": "現場・風景・場面",
+  "section": 4,
+  "stars": 1,
+  "pos": "名詞"
+ },
+ {
+  "word": "vehicle",
+  "meaning": "乗り物",
+  "section": 4,
+  "stars": 1,
+  "pos": "名詞"
+ },
+ {
+  "word": "efficient",
+  "meaning": "能率的な",
+  "section": 4,
+  "stars": 1,
+  "pos": "形容詞"
+ },
+ {
+  "word": "major",
+  "meaning": "主要な・重大な",
+  "section": 4,
+  "stars": 1,
+  "pos": "形容詞"
+ },
+ {
+  "word": "classic",
+  "meaning": "最高水準の・典型的な",
+  "section": 4,
+  "stars": 1,
+  "pos": "形容詞"
+ },
+ {
+  "word": "especially",
+  "meaning": "特に",
+  "section": 4,
+  "stars": 1,
+  "pos": "副詞"
+ },
+ {
+  "word": "frequently",
+  "meaning": "頻繁に",
+  "section": 4,
+  "stars": 1,
+  "pos": "副詞"
+ },
+ {
+  "word": "environmentally",
+  "meaning": "環境（保護）の点で",
+  "section": 4,
+  "stars": 1,
+  "pos": "副詞"
  }
 ];
 </script>
@@ -1716,7 +2246,7 @@ function makeChips(elId, items, cur, cb) {
   });
 }
 function renderChips() {
-  makeChips("chips-section", [{v:0,label:"全部"},{v:1,label:"Section 1"},{v:2,label:"Section 2"},{v:3,label:"Section 3"}], filters.section, v => { filters.section = v; renderChips(); renderProgress(); });
+  makeChips("chips-section", [{v:0,label:"全部"},{v:1,label:"Section 1"},{v:2,label:"Section 2"},{v:3,label:"Section 3"},{v:4,label:"Section 4"}], filters.section, v => { filters.section = v; renderChips(); renderProgress(); });
   makeChips("chips-stars", [{v:0,label:"全部"},{v:3,label:"★★★"},{v:2,label:"★★"},{v:1,label:"★"}], filters.stars, v => { filters.stars = v; renderChips(); renderProgress(); });
   makeChips("chips-group", [{v:"all",label:"全部"},{v:"abstract",label:"抽象語"},{v:"society",label:"大人の社会"},{v:"connector",label:"つなぎ言葉"},{v:"second",label:"第2の意味"}], filters.group, v => { filters.group = v; renderChips(); renderProgress(); });
 }
