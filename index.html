@@ -57,9 +57,9 @@
   <!-- ホーム -->
   <div id="view-home">
     <h1>英単語れんしゅう</h1>
-    <div class="sub">でる度A・B 1720語（チェックあり612語）</div>
+    <div class="sub">でる度A・B 1838語（チェックあり612語）</div>
     <div class="card">
-      <div class="progress-label" id="progress-label">1720語中 0語 おぼえた！</div>
+      <div class="progress-label" id="progress-label">1838語中 0語 おぼえた！</div>
       <div class="bar"><div id="progress-bar"></div></div>
       <div class="pool-count" id="progress-rest"></div>
     </div>
@@ -159,7 +159,7 @@ function makeChips(elId, items, cur, cb) {
   });
 }
 function renderChips() {
-  makeChips("chips-section", [{v:0,label:"全部"},{v:1,label:"Section 1"},{v:2,label:"Section 2"},{v:3,label:"Section 3"},{v:4,label:"Section 4"},{v:5,label:"Section 5"},{v:6,label:"Section 6"},{v:7,label:"Section 7"},{v:8,label:"Section 8"},{v:9,label:"Section 9"},{v:10,label:"Section 10"},{v:11,label:"Section 11"},{v:12,label:"Section 12"},{v:13,label:"Section 13"},{v:14,label:"Section 14"},{v:15,label:"Section 15"},{v:16,label:"Section 16"},{v:17,label:"Section 17"},{v:18,label:"会話表現"}], filters.section, v => { filters.section = v; renderChips(); renderProgress(); });
+  makeChips("chips-section", [{v:0,label:"全部"},{v:1,label:"Section 1"},{v:2,label:"Section 2"},{v:3,label:"Section 3"},{v:4,label:"Section 4"},{v:5,label:"Section 5"},{v:6,label:"Section 6"},{v:7,label:"Section 7"},{v:8,label:"Section 8"},{v:9,label:"Section 9"},{v:10,label:"Section 10"},{v:11,label:"Section 11"},{v:12,label:"Section 12"},{v:13,label:"Section 13"},{v:14,label:"Section 14"},{v:15,label:"Section 15"},{v:16,label:"Section 16"},{v:17,label:"Section 17"},{v:18,label:"会話表現"},{v:19,label:"英作文"}], filters.section, v => { filters.section = v; renderChips(); renderProgress(); });
   makeChips("chips-stars", [{v:"all",label:"全部"},{v:3,label:"★★★"},{v:2,label:"★★"},{v:1,label:"★"},{v:0,label:"チェックなし"}], filters.stars, v => { filters.stars = v; renderChips(); renderProgress(); });
   makeChips("chips-group", [{v:"all",label:"全部"},{v:"abstract",label:"抽象語"},{v:"society",label:"大人の社会"},{v:"connector",label:"つなぎ言葉"},{v:"second",label:"第2の意味"}], filters.group, v => { filters.group = v; renderChips(); renderProgress(); });
 }
