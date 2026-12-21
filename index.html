@@ -57,13 +57,14 @@
   <!-- ホーム -->
   <div id="view-home">
     <h1>英単語れんしゅう</h1>
-    <div class="sub">でる度A・B 1838語（チェックあり612語）</div>
+    <div class="sub">単語・熟語・会話・英作文 1838件（チェックあり612件）</div>
     <div class="card">
       <div class="progress-label" id="progress-label">1838語中 0語 おぼえた！</div>
       <div class="bar"><div id="progress-bar"></div></div>
       <div class="pool-count" id="progress-rest"></div>
     </div>
-    <button class="btn btn-main" id="btn-today">☀️ 今日の分（8語）</button>
+    <button class="btn btn-main" id="btn-today">☀️ 今日の分</button>
+    <div class="pool-count" id="today-plan"></div>
     <div class="filters">
       <div class="flabel">セクション</div>
       <div class="chips" id="chips-section"></div>
@@ -296,10 +297,39 @@ document.getElementById("btn-quiz-next").onclick = () => {
 };
 
 /* ---------- 起動 ---------- */
+/* 2026-12-21〜2027-01-17で全1838件を3周する計画 */
+const ROUND_PLAN = [[1,2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15],[16,17],[18,19]];
+const ROUND2_PLAN = [[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18,19]];
+function todayPlan() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const start = new Date(2026, 11, 21);
+  const day = Math.floor((now - start) / 86400000);
+  if (day < 0) return { round: 1, sections: ROUND_PLAN[0] };
+  if (day < 9) return { round: 1, sections: ROUND_PLAN[day] };
+  if (day < 18) return { round: 2, sections: ROUND2_PLAN[day - 9] };
+  if (day < 27) return { round: 3, sections: ROUND2_PLAN[day - 18] };
+  return { round: 0, sections: [] };
+}
+function sectionLabel(s) { return s === 18 ? "会話表現" : s === 19 ? "英作文" : "Section " + s; }
+function renderToday() {
+  const p = todayPlan();
+  const btn = document.getElementById("btn-today");
+  const note = document.getElementById("today-plan");
+  if (!p.sections.length) {
+    btn.textContent = "☀️ 今日の分（チェックあり復習）";
+    note.textContent = "1月17日までに3周の計画は終わり。チェックあり612件を見直そう";
+    return;
+  }
+  const n = WORDS.filter(d => p.sections.includes(d.section)).length;
+  btn.textContent = "☀️ 今日の分（" + n + "語）";
+  note.textContent = p.round + "周目：" + p.sections.map(sectionLabel).join("・") + "（1月17日までに3周）";
+}
 document.getElementById("btn-today").onclick = () => {
-  const rest = shuffle(WORDS.filter(d => !isLearned(d.word)).sort((a, b) => b.stars - a.stars)).slice(0, 8);
-  if (!rest.length) { document.getElementById("done-msg").innerHTML = "🏆 ぜんぶおぼえた！すごい！"; show("done"); return; }
-  startCards(rest, "今日の分");
+  const p = todayPlan();
+  const list = p.sections.length
+    ? WORDS.filter(d => p.sections.includes(d.section))
+    : WORDS.filter(d => d.stars > 0);
+  startCards(list, "今日の分");
 };
 document.getElementById("btn-cards").onclick = () => {
   const p = pool();
@@ -309,6 +339,7 @@ document.getElementById("btn-quiz").onclick = () => startQuiz("meaning");
 document.getElementById("btn-exquiz").onclick = () => startQuiz("example");
 renderChips();
 renderProgress();
+renderToday();
 </script>
 </body>
 </html>
