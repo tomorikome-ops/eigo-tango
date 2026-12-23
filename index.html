@@ -184,20 +184,13 @@ function metaText(d) { return "Section " + d.section + " ・ " + d.pos + ' ・ <
 
 /* ---------- 音声 ---------- */
 let currentAudio = null;
-function speakText(s) {
-  const clean = s.replace(/\[[^\]]*\]/g, " ").replace(/[~.…]/g, " ").replace(/\bA\b/g, "something").replace(/\bB\b/g, "something").replace(/\s+/g, " ").trim();
-  const url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=" + encodeURIComponent(clean);
+function speakWord(d) {
+  const i = WORDS.indexOf(d);
   if (currentAudio) { currentAudio.pause(); }
-  currentAudio = new Audio(url);
-  currentAudio.play().catch(() => {
-    if ("speechSynthesis" in window) {
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = "en-US"; u.rate = 0.85;
-      speechSynthesis.speak(u);
-    }
-  });
+  currentAudio = new Audio("audio/" + String(i).padStart(4, "0") + ".mp3");
+  currentAudio.play().catch(() => {});
 }
-document.getElementById("btn-speak").onclick = e => { e.stopPropagation(); speakText(deck[deckIdx].word); };
+document.getElementById("btn-speak").onclick = e => { e.stopPropagation(); speakWord(deck[deckIdx]); };
 
 /* ---------- カード ---------- */
 let deck = [], deckIdx = 0, deckLabel = "";
