@@ -183,19 +183,19 @@ function extraHtml(d) {
 function metaText(d) { return "Section " + d.section + " ・ " + d.pos + ' ・ <span class="stars">' + (d.stars ? "★".repeat(d.stars) : "チェックなし") + "</span>"; }
 
 /* ---------- 音声 ---------- */
-let currentUtterance = null;
-if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+let currentAudio = null;
 function speakText(s) {
-  if (!("speechSynthesis" in window)) { alert("このブラウザでは音声が使えません"); return; }
   const clean = s.replace(/\[[^\]]*\]/g, " ").replace(/[~.…]/g, " ").replace(/\bA\b/g, "something").replace(/\bB\b/g, "something").replace(/\s+/g, " ").trim();
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = "en-US"; u.rate = 0.85; u.volume = 1;
-  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace("_","-").startsWith("en"));
-  if (v) u.voice = v;
-  currentUtterance = u;
-  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-  speechSynthesis.resume();
-  setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 50);
+  const url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=" + encodeURIComponent(clean);
+  if (currentAudio) { currentAudio.pause(); }
+  currentAudio = new Audio(url);
+  currentAudio.play().catch(() => {
+    if ("speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "en-US"; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    }
+  });
 }
 document.getElementById("btn-speak").onclick = e => { e.stopPropagation(); speakText(deck[deckIdx].word); };
 
