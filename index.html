@@ -88,6 +88,7 @@
     </div>
     <button class="btn btn-main" id="btn-today">☀️ 今日の分</button>
     <div class="pool-count" id="today-plan"></div>
+    <button class="btn btn-mode hidden" id="btn-review">🔁 今日の復習</button>
     <div class="filters">
       <div class="flabel">🔍 さがす（単語・意味・番号）</div>
       <input class="search-box" id="search-input" type="search" placeholder="例：ancient、古代、0092">
@@ -120,6 +121,7 @@
       </div>
       <div class="judge-row hidden" id="card-judge">
         <button class="btn btn-ok" id="btn-learned">おぼえた！😄</button>
+        <button class="btn btn-sub" id="btn-unsure">あやしい🤔</button>
         <button class="btn btn-ng" id="btn-still">まだ…😣</button>
       </div>
     </div>
@@ -144,6 +146,7 @@
   <div id="view-done" class="hidden">
     <div class="card"><div class="done-msg" id="done-msg"></div></div>
     <button class="btn btn-mode hidden" id="btn-retry-wrong">🔁 まちがえた問題だけ復習</button>
+    <button class="btn btn-mode hidden" id="btn-next-set">▶️ つぎの25件</button>
     <button class="btn btn-main" data-go-home>トップへもどる</button>
   </div>
 </div>
@@ -14889,7 +14892,35 @@ let progress = {};
 try { progress = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { progress = {}; }
 function saveProgress() { try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) {} }
 function isLearned(w) { return progress[w] === "learned"; }
-function setState(w, s) { progress[w] = s; saveProgress(); recordActivity(w); renderProgress(); renderStreak(); }
+function setState(w, s) { progress[w] = s; saveProgress(); recordActivity(w); scheduleReview(w, s); renderProgress(); renderStreak(); renderReviewBtn(); }
+
+/* ---------- 復習スケジュール（間違えた・あやしいを後日もう一度） ---------- */
+const REV_KEY = "tango-review-v1";
+let review = {};
+try { review = JSON.parse(localStorage.getItem(REV_KEY) || "{}"); } catch (e) { review = {}; }
+function saveReview() { try { localStorage.setItem(REV_KEY, JSON.stringify(review)); } catch (e) {} }
+function dueKey(days) { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + days); return dayKey(d); }
+function scheduleReview(w, s) {
+  const cur = review[w];
+  if (s === "still") review[w] = { due: dueKey(1), step: 0 };
+  else if (s === "unsure") review[w] = { due: dueKey(2), step: 1 };
+  else if (s === "learned" && cur) {
+    if (cur.step >= 2) delete review[w];
+    else review[w] = { due: dueKey(4), step: 2 };
+  }
+  saveReview();
+}
+function dueWords() {
+  const today = dayKey(new Date());
+  return WORDS.filter(d => review[d.word] && review[d.word].due <= today);
+}
+function renderReviewBtn() {
+  const btn = document.getElementById("btn-review");
+  if (!btn) return;
+  const n = dueWords().length;
+  btn.classList.toggle("hidden", !n);
+  btn.textContent = "🔁 今日の復習（" + n + "件）";
+}
 
 /* ---------- れんぞく日数・今日の進み具合 ---------- */
 const ACT_KEY = "tango-activity-v1";
@@ -14975,7 +15006,7 @@ function show(view) {
   ["home","card","quiz","done"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== view));
   window.scrollTo(0, 0);
 }
-document.querySelectorAll("[data-go-home]").forEach(b => b.onclick = () => { renderProgress(); renderToday(); renderStreak(); show("home"); });
+document.querySelectorAll("[data-go-home]").forEach(b => b.onclick = () => { renderProgress(); renderToday(); renderStreak(); renderReviewBtn(); show("home"); });
 
 /* 例文の中の見出し語をタップできるようにする */
 const WORD_MAP = {};
@@ -15049,13 +15080,29 @@ document.getElementById("view-card").querySelector(".card").addEventListener("cl
 function nextCard() {
   deckIdx++;
   if (deckIdx >= deck.length) {
-    document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 おつかれさま！<br>ぜんぶ見たよ。もちも うれしい！';
     document.getElementById("btn-retry-wrong").classList.add("hidden");
+    const nextBtn = document.getElementById("btn-next-set");
+    if (deckLabel.startsWith("今日の分")) {
+      const doneToday = activity[dayKey(new Date())] || {};
+      const rest = todayList().filter(d => !doneToday[d.word]).length;
+      if (rest > 0) {
+        document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 1セット終わり！<br>今日の分は あと ' + rest + '件だよ。休んでもいいし、続けてもいいよ。';
+        nextBtn.textContent = "▶️ つぎの" + Math.min(25, rest) + "件";
+        nextBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 今日の分、ぜんぶ終わったよ！すごい！';
+        nextBtn.classList.add("hidden");
+      }
+    } else {
+      document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 おつかれさま！<br>ぜんぶ見たよ。もちも うれしい！';
+      nextBtn.classList.add("hidden");
+    }
     show("done");
   } else renderCard();
 }
 document.getElementById("btn-learned").onclick = () => { setState(deck[deckIdx].word, "learned"); nextCard(); };
 document.getElementById("btn-still").onclick = () => { setState(deck[deckIdx].word, "still"); nextCard(); };
+document.getElementById("btn-unsure").onclick = () => { setState(deck[deckIdx].word, "unsure"); nextCard(); };
 
 /* ---------- クイズ ---------- */
 let quizList = [], quizIdx = 0, quizMode = "meaning", answered = false, quizWrong = [];
@@ -15150,6 +15197,7 @@ document.getElementById("btn-quiz-next").onclick = () => {
       document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 クイズおわり！<br>ぜんぶ正解！おぼえた単語は ' + n + '語になったよ';
       retryBtn.classList.add("hidden");
     }
+    document.getElementById("btn-next-set").classList.add("hidden");
     show("done");
   } else renderQuiz();
 };
@@ -15182,13 +15230,26 @@ function renderToday() {
   btn.textContent = "☀️ 今日の分（" + n + "語）";
   note.textContent = p.round + "周目：" + p.sections.map(sectionLabel).join("・") + "（1月17日までに3周）";
 }
-document.getElementById("btn-today").onclick = () => {
+function todayList() {
   const p = todayPlan();
-  const list = p.sections.length
+  return p.sections.length
     ? WORDS.filter(d => p.sections.includes(d.section))
     : WORDS.filter(d => d.stars > 0);
-  startCards(list, "今日の分");
-};
+}
+function startTodaySet() {
+  const doneToday = activity[dayKey(new Date())] || {};
+  const rest = todayList().filter(d => !doneToday[d.word]);
+  if (!rest.length) {
+    document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 今日の分、ぜんぶ終わったよ！';
+    document.getElementById("btn-retry-wrong").classList.add("hidden");
+    document.getElementById("btn-next-set").classList.add("hidden");
+    show("done");
+    return;
+  }
+  startCards(rest.slice(0, 25), "今日の分（あと" + rest.length + "件）");
+}
+document.getElementById("btn-today").onclick = startTodaySet;
+document.getElementById("btn-review").onclick = () => startCards(shuffle(dueWords()), "今日の復習");
 /* ---------- 検索 ---------- */
 document.getElementById("search-input").addEventListener("input", e => {
   const q = e.target.value.trim().toLowerCase();
@@ -15226,12 +15287,14 @@ document.getElementById("btn-cards").onclick = () => {
   startCards(shuffle(p.filter(d => !isLearned(d.word))).concat(shuffle(p.filter(d => isLearned(d.word)))), "");
 };
 document.getElementById("btn-retry-wrong").onclick = () => startQuiz(quizMode, quizWrong.slice());
+document.getElementById("btn-next-set").onclick = startTodaySet;
 document.getElementById("btn-quiz").onclick = () => startQuiz("meaning");
 document.getElementById("btn-exquiz").onclick = () => startQuiz("example");
 renderChips();
 renderProgress();
 renderToday();
 renderStreak();
+renderReviewBtn();
 </script>
 </body>
 </html>
