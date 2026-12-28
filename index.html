@@ -134,6 +134,7 @@
   <!-- おわり -->
   <div id="view-done" class="hidden">
     <div class="card"><div class="done-msg" id="done-msg"></div></div>
+    <button class="btn btn-mode hidden" id="btn-retry-wrong">🔁 まちがえた問題だけ復習</button>
     <button class="btn btn-main" data-go-home>トップへもどる</button>
   </div>
 </div>
@@ -15015,6 +15016,7 @@ function nextCard() {
   deckIdx++;
   if (deckIdx >= deck.length) {
     document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 おつかれさま！<br>ぜんぶ見たよ。もちも うれしい！';
+    document.getElementById("btn-retry-wrong").classList.add("hidden");
     show("done");
   } else renderCard();
 }
@@ -15022,7 +15024,7 @@ document.getElementById("btn-learned").onclick = () => { setState(deck[deckIdx].
 document.getElementById("btn-still").onclick = () => { setState(deck[deckIdx].word, "still"); nextCard(); };
 
 /* ---------- クイズ ---------- */
-let quizList = [], quizIdx = 0, quizMode = "meaning", answered = false;
+let quizList = [], quizIdx = 0, quizMode = "meaning", answered = false, quizWrong = [];
 function forms(w) {
   const set = [w, w + "s", w + "es", w + "d", w + "ed", w + "ing"];
   if (w.endsWith("e")) set.push(w.slice(0, -1) + "ing");
@@ -15037,12 +15039,17 @@ function blankExample(d) {
   }
   return null;
 }
-function startQuiz(mode) {
-  let list = pool();
-  if (mode === "example") list = list.filter(d => d.example && blankExample(d));
-  if (list.length < 1) { alert("この範囲で出せる問題がありません"); return; }
+function startQuiz(mode, retryList) {
   quizMode = mode;
-  quizList = shuffle(list.filter(d => !isLearned(d.word)).concat(list.filter(d => isLearned(d.word)))).slice(0, 10);
+  quizWrong = [];
+  if (retryList && retryList.length) {
+    quizList = shuffle(retryList);
+  } else {
+    let list = pool();
+    if (mode === "example") list = list.filter(d => d.example && blankExample(d));
+    if (list.length < 1) { alert("この範囲で出せる問題がありません"); return; }
+    quizList = shuffle(list.filter(d => !isLearned(d.word)).concat(list.filter(d => isLearned(d.word)))).slice(0, 10);
+  }
   quizIdx = 0;
   show("quiz"); renderQuiz();
 }
@@ -15088,7 +15095,7 @@ function answer(btn, ok, d) {
     const isAns = quizMode === "meaning" ? b.textContent === d.meaning : b.textContent === d.word;
     if (isAns) b.classList.add("correct");
   });
-  if (!ok) btn.classList.add("wrong");
+  if (!ok) { btn.classList.add("wrong"); if (!quizWrong.some(x => x.word === d.word)) quizWrong.push(d); }
   document.getElementById("quiz-feedback").textContent = ok ? "⭕ せいかい！" : "❌ ざんねん… 正解は「" + (quizMode === "meaning" ? d.meaning : d.word) + "」";
   document.getElementById("quiz-feedback").style.color = ok ? "#3E8E41" : "#C0392B";
   if (ok) document.getElementById("quiz-mochi").classList.remove("hidden");
@@ -15100,7 +15107,15 @@ document.getElementById("btn-quiz-next").onclick = () => {
   quizIdx++;
   if (quizIdx >= quizList.length) {
     const n = WORDS.filter(d => isLearned(d.word)).length;
-    document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 クイズおわり！<br>おぼえた単語は ' + n + '語になったよ';
+    const retryBtn = document.getElementById("btn-retry-wrong");
+    if (quizWrong.length) {
+      document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 クイズおわり！<br>おぼえた単語は ' + n + '語になったよ<br>まちがえたのは ' + quizWrong.length + '問。もう一度やってみよう！';
+      retryBtn.textContent = "🔁 まちがえた " + quizWrong.length + "問だけ復習";
+      retryBtn.classList.remove("hidden");
+    } else {
+      document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 クイズおわり！<br>ぜんぶ正解！おぼえた単語は ' + n + '語になったよ';
+      retryBtn.classList.add("hidden");
+    }
     show("done");
   } else renderQuiz();
 };
@@ -15144,6 +15159,7 @@ document.getElementById("btn-cards").onclick = () => {
   const p = pool();
   startCards(shuffle(p.filter(d => !isLearned(d.word))).concat(shuffle(p.filter(d => isLearned(d.word)))), "");
 };
+document.getElementById("btn-retry-wrong").onclick = () => startQuiz(quizMode, quizWrong.slice());
 document.getElementById("btn-quiz").onclick = () => startQuiz("meaning");
 document.getElementById("btn-exquiz").onclick = () => startQuiz("example");
 renderChips();
