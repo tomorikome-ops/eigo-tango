@@ -51,6 +51,13 @@
   .feedback { font-size: 19px; text-align: center; margin: 14px 0; min-height: 28px; font-weight: bold; }
   .counter { text-align: center; color: #999; font-size: 15px; margin-bottom: 6px; }
   .done-msg { text-align: center; font-size: 22px; font-weight: bold; padding: 30px 0; line-height: 1.7; }
+  .mochi-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .mochi-img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.10); flex: none; }
+  .mochi-bubble { position: relative; background: #fff; border-radius: 16px; padding: 14px 16px; font-size: 17px; line-height: 1.6; box-shadow: 0 2px 10px rgba(0,0,0,.08); flex: 1; }
+  .mochi-bubble::before { content: ""; position: absolute; left: -8px; top: 38px; border: 8px solid transparent; border-right-color: #fff; border-left: none; }
+  .mochi-bubble b { color: #E07B39; }
+  .mochi-done { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px; }
+  .mochi-quiz { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block; margin: 8px auto 0; }
 </style>
 </head>
 <body>
@@ -59,6 +66,10 @@
   <div id="view-home">
     <h1>英単語れんしゅう</h1>
     <div class="sub">単語・熟語・会話・英作文 1838件（チェックあり612件）</div>
+    <div class="mochi-row">
+      <img class="mochi-img" src="mochi.webp" alt="もち">
+      <div class="mochi-bubble" id="mochi-say">やっほー、花那！もちだよ。</div>
+    </div>
     <div class="card">
       <div class="progress-label" id="progress-label">1838語中 0語 おぼえた！</div>
       <div class="bar"><div id="progress-bar"></div></div>
@@ -114,6 +125,7 @@
       <div class="word-meta" id="quiz-meta"></div>
       <div id="quiz-choices"></div>
       <div class="feedback" id="quiz-feedback"></div>
+      <img class="mochi-quiz hidden" id="quiz-mochi" src="mochi.webp" alt="もち">
       <div id="quiz-extra"></div>
       <button class="btn btn-main hidden" id="btn-quiz-next">つぎへ →</button>
     </div>
@@ -14898,6 +14910,20 @@ function renderStreak() {
   document.getElementById("today-progress").textContent =
     done >= list.length && list.length ? "🎉 今日の分 " + list.length + "語 ぜんぶ終わったよ！" :
     "今日の分：" + done + " / " + list.length + "語" + (done ? "（あと " + (list.length - done) + "語）" : "");
+  const say = document.getElementById("mochi-say");
+  if (say) {
+    const greetings = [
+      "やっほー、花那！今日も一緒にやろう！",
+      "もちだよ。まずは8語だけでもOKだよ。",
+      "声に出して読むと、おぼえやすいよ！",
+      "分からない語にチェックできたら、それも前進だよ。",
+      "今日の分、朝・昼・夜に分けてもいいんだよ。"
+    ];
+    if (done >= list.length && list.length) say.innerHTML = "<b>今日の分、ぜんぶ終わったね！</b>すごい！もちも うれしい！🎉";
+    else if (done > 0) say.innerHTML = "いい調子！あと <b>" + (list.length - done) + "語</b>だよ。もちが応援してる！";
+    else if (s >= 2) say.innerHTML = "<b>れんぞく" + s + "日</b>だね！今日も続けよう！";
+    else say.textContent = greetings[new Date().getDate() % greetings.length];
+  }
 }
 
 const filters = { section: 0, stars: "all", group: "all" };
@@ -14988,7 +15014,7 @@ document.getElementById("view-card").querySelector(".card").addEventListener("cl
 function nextCard() {
   deckIdx++;
   if (deckIdx >= deck.length) {
-    document.getElementById("done-msg").innerHTML = "🎉 おつかれさま！<br>ぜんぶ見たよ";
+    document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 おつかれさま！<br>ぜんぶ見たよ。もちも うれしい！';
     show("done");
   } else renderCard();
 }
@@ -15026,6 +15052,7 @@ function renderQuiz() {
   document.getElementById("quiz-counter").textContent = (quizIdx + 1) + " / " + quizList.length + " 問";
   document.getElementById("quiz-meta").innerHTML = metaText(d);
   document.getElementById("quiz-feedback").textContent = "";
+  document.getElementById("quiz-mochi").classList.add("hidden");
   document.getElementById("quiz-extra").innerHTML = "";
   document.getElementById("btn-quiz-next").classList.add("hidden");
   const q = document.getElementById("quiz-question");
@@ -15064,6 +15091,7 @@ function answer(btn, ok, d) {
   if (!ok) btn.classList.add("wrong");
   document.getElementById("quiz-feedback").textContent = ok ? "⭕ せいかい！" : "❌ ざんねん… 正解は「" + (quizMode === "meaning" ? d.meaning : d.word) + "」";
   document.getElementById("quiz-feedback").style.color = ok ? "#3E8E41" : "#C0392B";
+  if (ok) document.getElementById("quiz-mochi").classList.remove("hidden");
   document.getElementById("quiz-extra").innerHTML = extraHtml(d);
   setState(d.word, ok ? "learned" : "still");
   document.getElementById("btn-quiz-next").classList.remove("hidden");
@@ -15072,7 +15100,7 @@ document.getElementById("btn-quiz-next").onclick = () => {
   quizIdx++;
   if (quizIdx >= quizList.length) {
     const n = WORDS.filter(d => isLearned(d.word)).length;
-    document.getElementById("done-msg").innerHTML = "🎉 クイズおわり！<br>おぼえた単語は " + n + "語になったよ";
+    document.getElementById("done-msg").innerHTML = '<img class="mochi-done" src="mochi.webp" alt="もち">🎉 クイズおわり！<br>おぼえた単語は ' + n + '語になったよ';
     show("done");
   } else renderQuiz();
 };
