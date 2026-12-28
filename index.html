@@ -63,6 +63,7 @@
   .search-result { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid #E8DCC8; border-radius: 14px; padding: 12px 16px; font-size: 17px; margin-bottom: 8px; cursor: pointer; font-family: inherit; line-height: 1.5; }
   .search-result b { color: #B35F1F; }
   .search-result .meta { color: #aaa; font-size: 13px; }
+  .ex-link { color: #2E7D74; font-weight: bold; text-decoration: underline dotted 2px; text-underline-offset: 3px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -14976,10 +14977,36 @@ function show(view) {
 }
 document.querySelectorAll("[data-go-home]").forEach(b => b.onclick = () => { renderProgress(); renderToday(); renderStreak(); show("home"); });
 
+/* 例文の中の見出し語をタップできるようにする */
+const WORD_MAP = {};
+WORDS.forEach(d => {
+  if (/[ ~\[\]]/.test(d.word)) return;
+  const w = d.word.toLowerCase();
+  if (!WORD_MAP[w]) WORD_MAP[w] = d;
+  [w + "s", w + "es", w + "d", w + "ed", w + "ing",
+   w.endsWith("e") ? w.slice(0, -1) + "ing" : null,
+   w.endsWith("y") ? w.slice(0, -1) + "ies" : null,
+   w.endsWith("y") ? w.slice(0, -1) + "ied" : null
+  ].forEach(f => { if (f && !WORD_MAP[f]) WORD_MAP[f] = d; });
+});
+function linkifyExample(text, selfWord) {
+  return esc(text).replace(/[A-Za-z][A-Za-z'\-]*/g, tok => {
+    const d = WORD_MAP[tok.toLowerCase()];
+    if (!d || d.word === selfWord) return tok;
+    return '<span class="ex-link" data-word="' + esc(d.word) + '">' + tok + '</span>';
+  });
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest(".ex-link");
+  if (!el) return;
+  e.stopPropagation();
+  const d = WORDS.find(x => x.word === el.dataset.word);
+  if (d) startCards([d], "例文から");
+});
 function extraHtml(d) {
   let h = "";
   if (d.knownMeaning) h += '<div class="warn">⚠️ 「' + esc(d.knownMeaning) + '」とは <b>別の意味</b>！この本では「' + esc(d.meaning) + '」だよ</div>';
-  if (d.example) h += '<div class="example">' + esc(d.example) + '<br><span class="ja">' + esc(d.exampleJa || "") + '</span></div>';
+  if (d.example) h += '<div class="example">' + linkifyExample(d.example, d.word) + '<br><span class="ja">' + esc(d.exampleJa || "") + '</span></div>';
   if (d.paraphrase) h += '<div class="para">やさしい英語では：<b>' + esc(d.paraphrase) + '</b></div>';
   return h;
 }
