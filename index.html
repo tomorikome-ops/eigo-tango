@@ -7,7 +7,7 @@
 <script>
 /* 古い画面がキャッシュに残らないよう、最新版のURLで開き直す */
 (function () {
-  var APP_VERSION = "15";
+  var APP_VERSION = "16";
   var v = new URLSearchParams(location.search).get("v");
   if (v !== APP_VERSION) {
     location.replace(location.pathname + "?v=" + APP_VERSION);
@@ -18389,8 +18389,7 @@ function streakDays() {
 function renderStreak() {
   const s = streakDays();
   document.getElementById("streak-label").textContent = "🔥 れんぞく " + s + "日" + (s >= 2 ? "！すごい！" : "");
-  const p = todayPlan();
-  const list = p.sections.length ? WORDS.filter(d => p.sections.includes(d.section)) : WORDS.filter(d => d.stars > 0);
+  const list = todayList();
   const doneToday = activity[dayKey(new Date())] || {};
   const done = list.filter(d => doneToday[d.word]).length;
   document.getElementById("today-bar").style.width = (list.length ? done / list.length * 100 : 0) + "%";
@@ -18666,32 +18665,74 @@ function todayPlan() {
   return { round: 0, sections: [] };
 }
 function sectionLabel(s) { return s === 18 ? "会話表現" : s === 19 ? "英作文" : "Section " + s; }
-function renderToday() {
-  const p = todayPlan();
-  const btn = document.getElementById("btn-today");
-  const note = document.getElementById("today-plan");
-  if (!p.sections.length) {
-    btn.textContent = "☀️ 今日の分（チェックあり復習）";
-    note.textContent = "1月17日までに3周の計画は終わり。チェックあり612件を見直そう";
-    return;
-  }
-  const n = WORDS.filter(d => p.sections.includes(d.section)).length;
-  btn.textContent = "☀️ 今日の分（" + n + "語）";
-  note.textContent = p.round + "周目：" + p.sections.map(sectionLabel).join("・") + "（1月17日までに3周）";
-}
-function todayList() {
+const LIGHT_DAYS = ["2026-12-30", "2027-01-04", "2027-01-07", "2027-01-08"];
+function byStars(a, b) { return b.stars - a.stars; }
+function planWords() {
   const p = todayPlan();
   return p.sections.length
     ? WORDS.filter(d => p.sections.includes(d.section))
     : WORDS.filter(d => d.stars > 0);
 }
+function todayKind() {
+  const k = dayKey(new Date());
+  if (k === "2027-01-17") return "exam";
+  if (k === "2027-01-16") return "reviewOnly";
+  if (LIGHT_DAYS.includes(k)) return "light";
+  return "normal";
+}
+function star3Review() {
+  const due = dueWords().filter(d => d.stars === 3);
+  return (due.length ? due : WORDS.filter(d => d.stars === 3)).slice(0, 25);
+}
+function todayList() {
+  const kind = todayKind();
+  if (kind === "exam" || kind === "reviewOnly") return star3Review();
+  const sorted = planWords().slice().sort(byStars);
+  if (kind === "light") {
+    const fresh = sorted.slice(0, 25);
+    const rev = star3Review().filter(d => !fresh.includes(d)).slice(0, 25);
+    return fresh.concat(rev);
+  }
+  return sorted.slice(0, 130);
+}
+function bonusList() {
+  if (todayKind() !== "normal") return [];
+  return planWords().slice().sort(byStars).slice(130);
+}
+function renderToday() {
+  const p = todayPlan();
+  const btn = document.getElementById("btn-today");
+  const note = document.getElementById("today-plan");
+  const kind = todayKind();
+  const n = todayList().length;
+  if (kind === "exam") {
+    btn.textContent = "☀️ 今日は英検の日（" + n + "語）";
+    note.textContent = "少しだけ見直そう。★★★だけだよ";
+    return;
+  }
+  if (kind === "reviewOnly") {
+    btn.textContent = "☀️ 今日の分（復習だけ " + n + "語）";
+    note.textContent = "明日は英検。★★★の復習だけだよ";
+    return;
+  }
+  if (!p.sections.length) {
+    btn.textContent = "☀️ 今日の分（チェックあり復習 " + n + "語）";
+    note.textContent = "チェックありを★★★から見直そう";
+    return;
+  }
+  btn.textContent = "☀️ 今日の分（" + n + "語）";
+  note.textContent = (kind === "light" ? "今日は軽い日。" : "") + p.round + "周目：" + p.sections.map(sectionLabel).join("・") + "（チェックありを先に）";
+}
 function startTodaySet() {
   const doneToday = activity[dayKey(new Date())] || {};
   const rest = todayList().filter(d => !doneToday[d.word]);
   if (!rest.length) {
-    document.getElementById("done-msg").innerHTML = '<span class="duo-imgs"><img src="mochi.webp" alt="もち"><img src="maru.webp" alt="マル"></span>🎉 今日の分、ぜんぶ終わったよ！';
+    const bonus = bonusList().filter(d => !doneToday[d.word]);
+    document.getElementById("done-msg").innerHTML = '<span class="duo-imgs"><img src="mochi.webp" alt="もち"><img src="maru.webp" alt="マル"></span>🎉 今日の分、ぜんぶ終わったよ！' + (bonus.length ? '<br>ボーナスが あと ' + bonus.length + '件あるよ。できたらでOK！' : '');
     document.getElementById("btn-retry-wrong").classList.add("hidden");
-    document.getElementById("btn-next-set").classList.add("hidden");
+    const nb = document.getElementById("btn-next-set");
+    if (bonus.length) { nb.textContent = "▶️ ボーナスの25件"; nb.classList.remove("hidden"); nb.onclick = () => { const dt = activity[dayKey(new Date())] || {}; const b = bonusList().filter(d => !dt[d.word]); if (b.length) startCards(b.slice(0, 25), "ボーナス（あと" + b.length + "件）"); }; }
+    else nb.classList.add("hidden");
     show("done");
     return;
   }
