@@ -7,7 +7,7 @@
 <script>
 /* 古い画面がキャッシュに残らないよう、最新版のURLで開き直す */
 (function () {
-  var APP_VERSION = "17";
+  var APP_VERSION = "18";
   var v = new URLSearchParams(location.search).get("v");
   if (v !== APP_VERSION) {
     location.replace(location.pathname + "?v=" + APP_VERSION);
@@ -18351,9 +18351,9 @@ function scheduleReview(w, s) {
   const cur = review[w];
   if (s === "still") review[w] = { due: dueKey(1), step: 0 };
   else if (s === "unsure") review[w] = { due: dueKey(2), step: 1 };
-  else if (s === "learned" && cur) {
-    if (cur.step >= 2) delete review[w];
-    else review[w] = { due: dueKey(4), step: 2 };
+  else if (s === "learned") {
+    if (cur && cur.step >= 2) delete review[w]; /* 復習でもおぼえたら卒業 */
+    else review[w] = { due: dueKey(4), step: 2 }; /* 初回のおぼえたも4日後に復習 */
   }
   saveReview();
 }
