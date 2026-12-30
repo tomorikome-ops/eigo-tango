@@ -7,7 +7,7 @@
 <script>
 /* 古い画面がキャッシュに残らないよう、最新版のURLで開き直す */
 (function () {
-  var APP_VERSION = "19";
+  var APP_VERSION = "20";
   var v = new URLSearchParams(location.search).get("v");
   if (v !== APP_VERSION) {
     location.replace(location.pathname + "?v=" + APP_VERSION);
@@ -76,6 +76,7 @@
   .search-result { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid #E8DCC8; border-radius: 14px; padding: 12px 16px; font-size: 17px; margin-bottom: 8px; cursor: pointer; font-family: inherit; line-height: 1.5; }
   .search-result b { color: #B35F1F; }
   .search-result .meta { color: #aaa; font-size: 13px; }
+  .ex-self { color: #E07B2A; font-weight: bold; }
   .ex-link { color: #2E7D74; font-weight: bold; text-decoration: underline dotted 2px; text-underline-offset: 3px; cursor: pointer; }
 </style>
 </head>
@@ -18488,14 +18489,15 @@ function linkifyExample(text, selfWord) {
   let out = esc(text);
   PHRASES.forEach(p => {
     out = out.replace(p.re, m => {
-      holders.push(p.word === selfWord ? m
+      holders.push(p.word === selfWord ? '<span class="ex-self">' + m + '</span>'
         : '<span class="ex-link" data-word="' + esc(p.word) + '">' + m + '</span>');
       return "\u0001" + (holders.length - 1) + "\u0002";
     });
   });
   out = out.replace(/[A-Za-z][A-Za-z']*/g, tok => {
     const d = WORD_MAP[tok.toLowerCase()];
-    if (!d || d.word === selfWord) return tok;
+    if (!d) return tok;
+    if (d.word === selfWord) return '<span class="ex-self">' + tok + '</span>';
     return '<span class="ex-link" data-word="' + esc(d.word) + '">' + tok + '</span>';
   });
   return out.replace(/\u0001(\d+)\u0002/g, (m, i) => holders[Number(i)]);
